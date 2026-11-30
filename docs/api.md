@@ -46,8 +46,8 @@ answer `401` when the account of the token was deleted.
 | Method | Path | Purpose | Status codes |
 |---|---|---|---|
 | `GET` | `/v0/auth/anonymous` | Get an anonymous access token | `202`, `400`, `500` |
-| `POST` | `/v0/auth/register` | Create an account and sign in | `201`, `400`, `409`, `500` |
-| `POST` | `/v0/auth/login` | Sign in | `200`, `400`, `401`, `500` |
+| `POST` | `/v0/auth/register` | Create an account and sign in | `201`, `400`, `409`, `429`, `500` |
+| `POST` | `/v0/auth/login` | Sign in | `200`, `400`, `401`, `429`, `500` |
 | `GET` | `/v0/users/me` | Get the signed-in user's account | `200`, `401`, `500` |
 | `DELETE` | `/v0/users/me` | Delete the account and the profile | `204`, `401`, `500` |
 | `GET` | `/v0/users/me/profile` | Get the saved mobility profile | `200`, `401`, `404`, `500` |
@@ -108,6 +108,9 @@ All dimensions are in **metres**, like `wheelchair_width`. Send the chosen model
 
 - `400` — `{ "error": "<message>" }`: invalid request body, or an address that cannot be found.
 - `401` — no body
+- `429` — `{ "error": "<message>" }` and a `Retry-After` header (seconds): too many sign-ins or
+  sign-ups from the same IP address, or too many failed sign-ins for the same email address.
+  Wait for `Retry-After` seconds before trying again; do not retry automatically in a loop.
 - `422` — `{ "error": "<message>" }`: a point is outside the area covered by the map (or too
   far from any path), or no route matches the mobility profile. The message is written for
   the end user (in French) and can be shown as is.
