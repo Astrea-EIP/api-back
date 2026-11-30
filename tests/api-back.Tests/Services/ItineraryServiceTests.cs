@@ -5,6 +5,7 @@ using proto_back.DTOs.Requests;
 using proto_back.DTOs.Responses;
 using proto_back.Interfaces.IServices;
 using proto_back.Services;
+using proto_back.Shared.Errors;
 using proto_back.Tests.Support;
 
 namespace proto_back.Tests.Services;
@@ -299,6 +300,61 @@ public class ItineraryServiceTests
         var node = JsonNode.Parse(ItineraryService.BuildUserJson(request))!.AsObject();
 
         Assert.All(node, kvp => Assert.Contains(kvp.Key, EngineProfileKeys));
+    }
+
+    [Theory]
+    [MemberData(nameof(FullRequests))]
+    public void BuildUserJson_AnyRequest_IsAcceptedByTheEngine(MobilityProfile profile, PathPreference preferences, bool canClimbStairs)
+    {
+        var request = new CreateItineraryRequest
+        {
+            Start = "a",
+            End = "b",
+            MobilityProfile = profile,
+            WheelchairWidth = 0.7,
+            CanClimbStairs = canClimbStairs,
+            PathPreferences = preferences
+        };
+
+        var parsed = AstreaEngine.UserProfile.Parse(JsonNode.Parse(ItineraryService.BuildUserJson(request)));
+
+        Assert.NotNull(parsed);
+    }
+
+    [Fact]
+    public async Task ComputeItineraryAsync_ProfileRefusedByTheEngine_ThrowsAClientError()
+    {
+        var geocoding = new Mock<IGeocodingService>();
+        geocoding.Setup(g => g.ResolvePointAsync(It.IsAny<string>())).ReturnsAsync(new PointResponse { Lat = 48.8566, Lng = 2.3522 });
+        var service = new ItineraryService(ConfigWithGraphHopper(), geocoding.Object);
+        var request = NewRequest();
+        request.MobilityProfile = MobilityProfile.Wheelchair;
+        // Refused by the engine before it calls GraphHopper. The API validation stops this value
+        // earlier; the test stands for any rule that differs between the API and the engine.
+        request.WheelchairWidth = 100;
+
+        var exception = await Assert.ThrowsAsync<InvalidEngineInputException>(
+            () => service.ComputeItineraryAsync(request));
+
+        Assert.Equal(400, exception.StatusCode);
+    }
+
+    [Fact]
+    public void EngineErrorTranslator_CoordinateError_BecomesAClientError()
+    {
+        var translated = EngineErrorTranslator.TryTranslate(
+            new System.ComponentModel.DataAnnotations.ValidationException("Invalid coordinate format"),
+            out var apiException);
+
+        Assert.True(translated);
+        Assert.Equal(400, apiException!.StatusCode);
+    }
+
+    [Fact]
+    public void EngineErrorTranslator_OtherError_IsNotTranslated()
+    {
+        Assert.False(EngineErrorTranslator.TryTranslate(new ArgumentException("bug"), out var apiException));
+        Assert.Null(apiException);
     }
 
     [Fact]

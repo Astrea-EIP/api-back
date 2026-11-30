@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Configuration;
@@ -39,8 +40,9 @@ public class ItineraryService : IItineraryService
         // Construire le JSON utilisateur avec tous les paramètres disponibles
         string userJson = BuildUserJson(request);
 
-        // Appel au moteur Astrea : les erreurs GraphHopper connues deviennent des erreurs client lisibles.
-        List<AstreaEngine.PointResponse> astreaRouteResult;
+        // Appel au moteur Astrea : les erreurs GraphHopper connues et les entrées refusées par le
+        // moteur deviennent des erreurs client lisibles.
+        AstreaEngine.RouteResponse astreaRouteResult;
         try
         {
             astreaRouteResult = await AstreaEngineLib.AstreaRouteAsync(graphHopperUrl, points, userJson);
@@ -49,9 +51,17 @@ public class ItineraryService : IItineraryService
         {
             throw apiException!;
         }
+        catch (ArgumentException ex) when (EngineErrorTranslator.TryTranslate(ex, out var apiException))
+        {
+            throw apiException!;
+        }
+        catch (ValidationException ex) when (EngineErrorTranslator.TryTranslate(ex, out var apiException))
+        {
+            throw apiException!;
+        }
 
         // Mapper le résultat vers les DTOs de réponse
-        var responsePoints = astreaRouteResult
+        var responsePoints = astreaRouteResult.Points
             .Select(p => new proto_back.DTOs.Responses.PointResponse
             {
                 Lat = p.Lat,

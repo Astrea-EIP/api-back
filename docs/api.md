@@ -100,7 +100,8 @@ All dimensions are in **metres**, like `wheelchair_width`. Send the chosen model
 
 ## Error format
 
-- `400` — `{ "error": "<message>" }`: invalid request body, or an address that cannot be found.
+- `400` — `{ "error": "<message>" }`: invalid request body, an address that cannot be found,
+  or a mobility profile or points refused by the routing engine.
 - `401` — no body
 - `429` — `{ "error": "<message>" }` and a `Retry-After` header (seconds): too many sign-ins or
   sign-ups from the same IP address, or too many failed sign-ins for the same email address.
@@ -116,8 +117,9 @@ All dimensions are in **metres**, like `wheelchair_width`. Send the chosen model
 
 - A missing `mobility_profile` is currently accepted (defaults to Pedestrian) even
   though the schema marks it required.
-- Engine `v0.2.2` does not yet change the computed route based on the mobility
-  profile — it always uses its internal "wheelchair" profile.
+- The mobility profile changes the computed route from the engine release that includes
+  core-moteur PR #23. `physical_strength`, `is_accompanied` and the `WidePathways`,
+  `LitStreets` and `Benches` path preferences are accepted but not sent to the engine yet.
 
 ## Changes
 
