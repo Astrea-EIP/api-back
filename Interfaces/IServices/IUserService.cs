@@ -22,10 +22,11 @@ public interface IUserService
     Task<UserProfileResponse?> GetProfileAsync(string userId);
 
     /// <summary>
-    /// Creates or replaces the profile. Throws <see cref="Shared.Errors.UnknownWheelchairModelException"/>
+    /// Creates or replaces the profile. Returns <c>null</c>, and keeps no profile, if the account
+    /// no longer exists. Throws <see cref="Shared.Errors.UnknownWheelchairModelException"/>
     /// when <c>wheelchair_model_id</c> is not in the catalog.
     /// </summary>
-    Task<UserProfileResponse> SaveProfileAsync(string userId, UserProfileRequest request);
+    Task<UserProfileResponse?> SaveProfileAsync(string userId, UserProfileRequest request);
 
     /// <summary>Deletes the profile and the consent date (withdrawal of the consent). Does nothing if there is none.</summary>
     Task DeleteProfileAsync(string userId);

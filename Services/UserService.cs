@@ -59,6 +59,8 @@ public class UserService : IUserService
         // The profile first: if the second step fails, no health data is left behind.
         await _profiles.DeleteByUserIdAsync(userId);
         await _users.DeleteAsync(userId);
+        // Again: a profile may have been saved while the account still existed.
+        await _profiles.DeleteByUserIdAsync(userId);
         return true;
     }
 
@@ -68,7 +70,7 @@ public class UserService : IUserService
         return profile is null ? null : ToResponse(profile);
     }
 
-    public async Task<UserProfileResponse> SaveProfileAsync(string userId, UserProfileRequest request)
+    public async Task<UserProfileResponse?> SaveProfileAsync(string userId, UserProfileRequest request)
     {
         var mobilityProfile = request.MobilityProfile!.Value;
         var isWheelchair = mobilityProfile == MobilityProfile.Wheelchair;
@@ -101,7 +103,16 @@ public class UserService : IUserService
             profile.WheelchairWidth ??= model.RecommendedWheelchairWidth;
         }
 
-        return ToResponse(await _profiles.SaveAsync(profile));
+        var saved = await _profiles.SaveAsync(profile);
+
+        // The account may have been deleted since the token was checked: keep no health data.
+        if (!await AccountExistsAsync(userId))
+        {
+            await _profiles.DeleteByUserIdAsync(userId);
+            return null;
+        }
+
+        return ToResponse(saved);
     }
 
     public Task DeleteProfileAsync(string userId) => _profiles.DeleteByUserIdAsync(userId);

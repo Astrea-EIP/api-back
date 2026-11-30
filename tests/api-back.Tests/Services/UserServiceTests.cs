@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Time.Testing;
 using MongoDB.Bson;
 using proto_back.DTOs.Requests;
+using proto_back.Interfaces.IRepositories;
 using proto_back.Models.Entities;
 using proto_back.Services;
 using proto_back.Shared.Errors;
@@ -199,5 +200,72 @@ public class UserServiceTests
 
         Assert.Equal(Now.UtcDateTime.AddDays(2), saved.ConsentGivenAt);
         Assert.Single(_users.Users);
+    }
+
+    [Fact]
+    public async Task SaveProfileAsync_AccountDeletedDuringTheSave_LeavesNoProfileBehind()
+    {
+        var profiles = new HookedProfileRepository(_profiles);
+        var service = new UserService(_users, profiles, new WheelchairService(), _time);
+        profiles.BeforeSave = () => _users.DeleteAsync(_user.Id);
+
+        var saved = await service.SaveProfileAsync(_user.Id, AllFields(MobilityProfile.Wheelchair));
+
+        Assert.Null(saved);
+        Assert.Empty(_profiles.Profiles);
+    }
+
+    [Fact]
+    public async Task DeleteAccountAsync_ProfileSavedDuringTheDeletion_LeavesNoProfileBehind()
+    {
+        var users = new HookedUserRepository(_users);
+        var service = new UserService(users, _profiles, new WheelchairService(), _time);
+        // A save that runs while the account still exists, after the first profile deletion.
+        users.BeforeDelete = () => service.SaveProfileAsync(_user.Id, AllFields(MobilityProfile.Wheelchair));
+
+        await service.DeleteAccountAsync(_user.Id);
+
+        Assert.Empty(_users.Users);
+        Assert.Empty(_profiles.Profiles);
+    }
+
+    private sealed class HookedProfileRepository(IUserProfileRepository inner) : IUserProfileRepository
+    {
+        public Func<Task>? BeforeSave { get; set; }
+
+        public Task<UserProfile?> GetByUserIdAsync(string userId) => inner.GetByUserIdAsync(userId);
+
+        public async Task<UserProfile> SaveAsync(UserProfile profile)
+        {
+            if (BeforeSave is not null)
+            {
+                await BeforeSave();
+            }
+
+            return await inner.SaveAsync(profile);
+        }
+
+        public Task<bool> DeleteByUserIdAsync(string userId) => inner.DeleteByUserIdAsync(userId);
+    }
+
+    private sealed class HookedUserRepository(IUserRepository inner) : IUserRepository
+    {
+        public Func<Task>? BeforeDelete { get; set; }
+
+        public Task<bool> TryCreateAsync(User user) => inner.TryCreateAsync(user);
+
+        public Task<User?> GetByEmailAsync(string email) => inner.GetByEmailAsync(email);
+
+        public Task<User?> GetByIdAsync(string id) => inner.GetByIdAsync(id);
+
+        public async Task<bool> DeleteAsync(string id)
+        {
+            if (BeforeDelete is not null)
+            {
+                await BeforeDelete();
+            }
+
+            return await inner.DeleteAsync(id);
+        }
     }
 }

@@ -105,7 +105,8 @@ public class UsersController : ControllerBase
             return Unauthorized();
         }
 
-        return Ok(await _userService.SaveProfileAsync(UserId, request));
+        var profile = await _userService.SaveProfileAsync(UserId, request);
+        return profile is null ? Unauthorized() : Ok(profile);
     }
 
     /// <summary>
