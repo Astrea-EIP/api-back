@@ -40,7 +40,7 @@ public class UsersController : ControllerBase
     public async Task<IActionResult> GetCurrentUser()
     {
         var account = await _userService.GetAccountAsync(UserId);
-        return account is null ? Unauthorized() : Ok(account);
+        return account is null ? new EmptyUnauthorizedResult() : Ok(account);
     }
 
     /// <summary>
@@ -56,7 +56,7 @@ public class UsersController : ControllerBase
     [ProducesResponseType(typeof(ServerErrorResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> DeleteCurrentUser()
     {
-        return await _userService.DeleteAccountAsync(UserId) ? NoContent() : Unauthorized();
+        return await _userService.DeleteAccountAsync(UserId) ? NoContent() : new EmptyUnauthorizedResult();
     }
 
     /// <summary>
@@ -75,7 +75,7 @@ public class UsersController : ControllerBase
     {
         if (!await _userService.AccountExistsAsync(UserId))
         {
-            return Unauthorized();
+            return new EmptyUnauthorizedResult();
         }
 
         var profile = await _userService.GetProfileAsync(UserId);
@@ -102,11 +102,11 @@ public class UsersController : ControllerBase
     {
         if (!await _userService.AccountExistsAsync(UserId))
         {
-            return Unauthorized();
+            return new EmptyUnauthorizedResult();
         }
 
         var profile = await _userService.SaveProfileAsync(UserId, request);
-        return profile is null ? Unauthorized() : Ok(profile);
+        return profile is null ? new EmptyUnauthorizedResult() : Ok(profile);
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public class UsersController : ControllerBase
     {
         if (!await _userService.AccountExistsAsync(UserId))
         {
-            return Unauthorized();
+            return new EmptyUnauthorizedResult();
         }
 
         await _userService.DeleteProfileAsync(UserId);

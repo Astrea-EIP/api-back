@@ -83,6 +83,7 @@ public class UsersEndToEndTests
         var response = await SendAsync(ctx, new HttpMethod(method), path, token, method == "PUT" ? WheelchairProfile : null);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Empty(await response.Content.ReadAsStringAsync());
     }
 
     [Theory]
@@ -96,6 +97,7 @@ public class UsersEndToEndTests
         var response = await SendAsync(ctx, new HttpMethod(method), path, token, method == "PUT" ? WheelchairProfile : null);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Empty(await response.Content.ReadAsStringAsync());
         Assert.Empty(ctx.Factory.UserProfileRepository.Profiles);
     }
 

@@ -40,7 +40,7 @@ public class UserTokenRequiredAttributeTests
 
         new UserTokenRequiredAttribute().OnAuthorization(context);
 
-        Assert.IsType<UnauthorizedResult>(context.Result);
+        Assert.IsType<EmptyUnauthorizedResult>(context.Result);
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class UserTokenRequiredAttributeTests
 
         new UserTokenRequiredAttribute().OnAuthorization(context);
 
-        Assert.IsType<UnauthorizedResult>(context.Result);
+        Assert.IsType<EmptyUnauthorizedResult>(context.Result);
     }
 
     [Fact]
@@ -60,6 +60,6 @@ public class UserTokenRequiredAttributeTests
 
         new UserTokenRequiredAttribute().OnAuthorization(context);
 
-        Assert.IsType<UnauthorizedResult>(context.Result);
+        Assert.IsType<EmptyUnauthorizedResult>(context.Result);
     }
 }
