@@ -40,8 +40,9 @@ public class ItineraryService : IItineraryService
         // Construire le JSON utilisateur avec tous les paramètres disponibles
         string userJson = BuildUserJson(request);
 
-        // Appel au moteur Astrea : les erreurs GraphHopper connues et les entrées refusées par le
-        // moteur deviennent des erreurs client lisibles.
+        // Appel au moteur Astrea : les erreurs GraphHopper connues et les coordonnées refusées par le
+        // moteur deviennent des erreurs client lisibles. Un profil refusé par le moteur
+        // (ProfileValidationException) n'est pas traduit : c'est un bug serveur (500).
         AstreaEngine.RouteResponse astreaRouteResult;
         try
         {

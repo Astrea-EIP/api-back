@@ -322,7 +322,7 @@ public class ItineraryServiceTests
     }
 
     [Fact]
-    public async Task ComputeItineraryAsync_ProfileRefusedByTheEngine_ThrowsAClientError()
+    public async Task ComputeItineraryAsync_ProfileRefusedByTheEngine_IsNotTranslatedIntoAClientError()
     {
         var geocoding = new Mock<IGeocodingService>();
         geocoding.Setup(g => g.ResolvePointAsync(It.IsAny<string>())).ReturnsAsync(new PointResponse { Lat = 48.8566, Lng = 2.3522 });
@@ -333,10 +333,20 @@ public class ItineraryServiceTests
         // earlier; the test stands for any rule that differs between the API and the engine.
         request.WheelchairWidth = 100;
 
-        var exception = await Assert.ThrowsAsync<InvalidEngineInputException>(
+        // Not an ApiException: the exception middleware answers 500 and logs it in error_logs.
+        var exception = await Assert.ThrowsAnyAsync<Exception>(
             () => service.ComputeItineraryAsync(request));
 
-        Assert.Equal(400, exception.StatusCode);
+        Assert.IsType<AstreaEngine.ProfileValidationException>(exception);
+        Assert.IsNotAssignableFrom<ApiException>(exception);
+    }
+
+    [Fact]
+    public void EngineErrorTranslator_ProfileValidationException_IsNotTranslated()
+    {
+        Assert.False(EngineErrorTranslator.TryTranslate(
+            new AstreaEngine.ProfileValidationException("profile refused"), out var apiException));
+        Assert.Null(apiException);
     }
 
     [Fact]
