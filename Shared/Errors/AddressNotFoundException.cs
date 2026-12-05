@@ -9,4 +9,7 @@ public sealed class AddressNotFoundException : ApiException
         : base(StatusCodes.Status400BadRequest, message)
     {
     }
+
+    /// <inheritdoc />
+    public override string Code => ErrorCodes.AddressNotFound;
 }

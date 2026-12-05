@@ -1,7 +1,7 @@
 namespace proto_back.Shared.Errors;
 
 /// <summary>
-/// The routing engine refused the mobility profile or the points of the request. Returned as a 400.
+/// The routing engine refused the points (coordinates) of the request. Returned as a 400.
 /// </summary>
 public sealed class InvalidEngineInputException : ApiException
 {
@@ -9,4 +9,7 @@ public sealed class InvalidEngineInputException : ApiException
         : base(StatusCodes.Status400BadRequest, message, innerException)
     {
     }
+
+    /// <inheritdoc />
+    public override string Code => ErrorCodes.InvalidCoordinates;
 }

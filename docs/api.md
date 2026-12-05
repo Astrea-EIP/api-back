@@ -106,17 +106,30 @@ All dimensions are in **metres**, like `wheelchair_width`. Send the chosen model
 
 ## Error format
 
-- `400` — `{ "error": "<message>" }`: invalid request body, an address that cannot be found,
-  or points (coordinates) refused by the routing engine.
-- `401` — no body
-- `429` — `{ "error": "<message>" }` and a `Retry-After` header (seconds): too many sign-ins or
-  sign-ups from the same IP address, or too many failed sign-ins for the same email address.
-  Wait for `Retry-After` seconds before trying again; do not retry automatically in a loop.
-- `422` — `{ "error": "<message>" }`: a point is outside the area covered by the map (or too
-  far from any path), or no route matches the mobility profile. The message is written for
-  the end user (in French) and can be shown as is.
-- `500` — `{ "error": "<message>", "errorId": "<32 hex chars>" }`. Quote `errorId` to the
-  backend team when reporting an issue: it identifies the entry in the `error_logs`
+Every client error body (`400`, `404`, `409`, `422`, `429`, and the `401` of a wrong sign-in)
+is `{ "error": "<message>", "code": "<CODE>" }`. **Branch on `code`, not on `error`**: the
+message may be reworded, a code never changes once released (new codes can be added).
+
+| Status | `code` | When |
+|---|---|---|
+| `400` | `INVALID_BODY` | the request body or the query parameters are missing or invalid |
+| `400` | `ADDRESS_NOT_FOUND` | the start or end address cannot be found |
+| `400` | `INVALID_COORDINATES` | the points (coordinates) are refused by the routing engine |
+| `400` | `UNKNOWN_WHEELCHAIR_MODEL` | `wheelchair_model_id` is not in `GET /v0/wheelchairs` |
+| `401` | `INVALID_CREDENTIALS` | wrong email address or password at sign-in |
+| `404` | `PROFILE_NOT_FOUND` | no mobility profile saved yet |
+| `409` | `EMAIL_ALREADY_USED` | an account already exists with this email address |
+| `422` | `OUT_OF_COVERAGE` | a point is outside the area covered by the map, or too far from any path |
+| `422` | `NO_ACCESSIBLE_ROUTE` | no route matches the mobility profile between the two points |
+| `429` | `TOO_MANY_REQUESTS` | too many sign-ins or sign-ups (see `Retry-After` below) |
+
+- `401` — no body, except a wrong sign-in (`INVALID_CREDENTIALS` above).
+- `429` — also sends a `Retry-After` header (seconds): too many sign-ins or sign-ups from the
+  same IP address, or too many failed sign-ins for the same email address. Wait for
+  `Retry-After` seconds before trying again; do not retry automatically in a loop.
+- `422` — the message is written for the end user (in French) and can be shown as is.
+- `500` — `{ "error": "<message>", "errorId": "<32 hex chars>" }`, no `code`. Quote `errorId`
+  to the backend team when reporting an issue: it identifies the entry in the `error_logs`
   MongoDB collection. This includes a mobility profile refused by the routing engine
   (`ProfileValidationException`): the API validation already prevents the user from sending
   such a profile, so it is a server bug, not a client error.

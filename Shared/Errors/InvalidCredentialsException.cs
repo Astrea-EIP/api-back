@@ -10,4 +10,7 @@ public sealed class InvalidCredentialsException : ApiException
         : base(StatusCodes.Status401Unauthorized, "The email address or the password is wrong.")
     {
     }
+
+    /// <inheritdoc />
+    public override string Code => ErrorCodes.InvalidCredentials;
 }

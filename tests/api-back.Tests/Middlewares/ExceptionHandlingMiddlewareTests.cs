@@ -166,8 +166,9 @@ public class ExceptionHandlingMiddlewareTests
 
         Assert.Equal(422, context.Response.StatusCode);
         Assert.Equal("application/json", context.Response.ContentType);
-        Assert.Equal(new[] { "error" }, body.Select(kvp => kvp.Key));
+        Assert.Equal(new HashSet<string> { "error", "code" }, body.Select(kvp => kvp.Key).ToHashSet());
         Assert.Equal("Aucun trajet trouvé.", body["error"]!.GetValue<string>());
+        Assert.Equal(TestApiException.TestCode, body["code"]!.GetValue<string>());
     }
 
     [Fact]
@@ -184,10 +185,14 @@ public class ExceptionHandlingMiddlewareTests
 
     private sealed class TestApiException : ApiException
     {
+        public const string TestCode = "TEST_CODE";
+
         public TestApiException(int statusCode, string message)
             : base(statusCode, message)
         {
         }
+
+        public override string Code => TestCode;
     }
 
     [Fact]

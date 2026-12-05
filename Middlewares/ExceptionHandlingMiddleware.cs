@@ -36,7 +36,7 @@ public class ExceptionHandlingMiddleware
                 context.Response.Headers.RetryAfter = tooMany.RetryAfterSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
 
-            var json = JsonSerializer.Serialize(new ErrorResponse { Error = ex.Message }, new JsonSerializerOptions
+            var json = JsonSerializer.Serialize(new ErrorResponse { Error = ex.Message, Code = ex.Code }, new JsonSerializerOptions
             {
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase
             });

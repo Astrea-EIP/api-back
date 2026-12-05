@@ -31,7 +31,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -86,7 +86,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -97,7 +97,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -108,7 +108,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -163,7 +163,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -174,7 +174,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -185,7 +185,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -241,7 +241,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -255,7 +255,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -383,7 +383,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -397,7 +397,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -523,7 +523,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -581,7 +581,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Error body returned for client errors (400 and 422), with a readable message.",
+                  "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code.",
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
@@ -802,6 +802,7 @@
       },
       "ErrorResponse": {
         "required": [
+          "code",
           "error"
         ],
         "type": "object",
@@ -809,10 +810,15 @@
           "error": {
             "type": "string",
             "description": "Human-readable description of what was wrong with the request."
+          },
+          "code": {
+            "type": "string",
+            "description": "Stable error code, e.g. `ADDRESS_NOT_FOUND` or `NO_ACCESSIBLE_ROUTE`. Branch on it rather than on `error`: codes never change once released.",
+            "example": "NO_ACCESSIBLE_ROUTE"
           }
         },
         "additionalProperties": false,
-        "description": "Error body returned for client errors (400 and 422), with a readable message."
+        "description": "Error body returned for client errors (400, 401, 404, 409, 422 and 429), with a readable\nmessage and a stable code."
       },
       "ItineraryResponse": {
         "required": [

@@ -80,7 +80,7 @@ public class UsersController : ControllerBase
 
         var profile = await _userService.GetProfileAsync(UserId);
         return profile is null
-            ? NotFound(new ErrorResponse { Error = "The user has not saved a mobility profile yet." })
+            ? NotFound(new ErrorResponse { Error = "The user has not saved a mobility profile yet.", Code = ErrorCodes.ProfileNotFound })
             : Ok(profile);
     }
 

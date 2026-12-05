@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json.Nodes;
+using proto_back.Shared.Errors;
 using proto_back.Tests.Support;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
@@ -115,6 +116,7 @@ public class ApiEndToEndTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!.AsObject();
         Assert.False(string.IsNullOrEmpty(body["error"]?.GetValue<string>()), $"Scenario '{scenario}' expected a non-empty error.");
+        Assert.Equal(ErrorCodes.InvalidBody, body["code"]?.GetValue<string>());
     }
 
     [Fact]
@@ -308,14 +310,14 @@ public class ApiEndToEndTests
 
     public static IEnumerable<object[]> GraphHopperClientErrors()
     {
-        yield return new object[] { "start out of bounds", GraphHopperErrorBodies.PointOutOfBounds(0) };
-        yield return new object[] { "end not found", GraphHopperErrorBodies.PointNotFound(1) };
-        yield return new object[] { "no route", GraphHopperErrorBodies.ConnectionNotFound };
+        yield return new object[] { "start out of bounds", GraphHopperErrorBodies.PointOutOfBounds(0), ErrorCodes.OutOfCoverage };
+        yield return new object[] { "end not found", GraphHopperErrorBodies.PointNotFound(1), ErrorCodes.OutOfCoverage };
+        yield return new object[] { "no route", GraphHopperErrorBodies.ConnectionNotFound, ErrorCodes.NoAccessibleRoute };
     }
 
     [Theory]
     [MemberData(nameof(GraphHopperClientErrors))]
-    public async Task PostItinerary_GraphHopperClientError_Returns422WithReadableErrorAndNoCrashLog(string _, string graphHopperBody)
+    public async Task PostItinerary_GraphHopperClientError_Returns422WithReadableErrorAndNoCrashLog(string _, string graphHopperBody, string expectedCode)
     {
         using var ctx = ApiTestContext.Create();
         ctx.GraphHopper.Server
@@ -337,7 +339,8 @@ public class ApiEndToEndTests
 
         Assert.Equal((HttpStatusCode)422, response.StatusCode);
         var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!.AsObject();
-        Assert.Equal(new[] { "error" }, body.Select(kvp => kvp.Key));
+        Assert.Equal(new HashSet<string> { "error", "code" }, body.Select(kvp => kvp.Key).ToHashSet());
+        Assert.Equal(expectedCode, body["code"]!.GetValue<string>());
         Assert.DoesNotContain("graphhopper", body["error"]!.GetValue<string>(), StringComparison.OrdinalIgnoreCase);
         await Task.Delay(200);
         Assert.Empty(ctx.Factory.ErrorLogRepository.Logs);
@@ -429,6 +432,7 @@ public class ApiEndToEndTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!.AsObject();
         Assert.Contains("Nowhereland", body["error"]!.GetValue<string>());
+        Assert.Equal(ErrorCodes.AddressNotFound, body["code"]!.GetValue<string>());
         Assert.Empty(ctx.Factory.ErrorLogRepository.Logs);
     }
 

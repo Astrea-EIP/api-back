@@ -9,4 +9,7 @@ public sealed class RouteNotFoundException : ApiException
         : base(StatusCodes.Status422UnprocessableEntity, message, innerException)
     {
     }
+
+    /// <inheritdoc />
+    public override string Code => ErrorCodes.NoAccessibleRoute;
 }
