@@ -26,6 +26,13 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- The engine's UserProfile, to check the JSON sent to it. -->
+  <ItemGroup>
+    <Reference Include="AstreaEngine">
+      <HintPath>../../lib/AstreaEngine.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="../../api-back.csproj" />
   </ItemGroup>
