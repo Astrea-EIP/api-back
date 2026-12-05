@@ -9,4 +9,7 @@ public sealed class EmailAlreadyUsedException : ApiException
         : base(StatusCodes.Status409Conflict, "An account already exists with this email address.")
     {
     }
+
+    /// <inheritdoc />
+    public override string Code => ErrorCodes.EmailAlreadyUsed;
 }

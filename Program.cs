@@ -26,7 +26,7 @@ builder.Services.AddControllers()
             var errors = string.Join("; ", context.ModelState.Values
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage));
-            return new BadRequestObjectResult(new ErrorResponse { Error = errors });
+            return new BadRequestObjectResult(new ErrorResponse { Error = errors, Code = ErrorCodes.InvalidBody });
         };
     });
 builder.Services.AddEndpointsApiExplorer();

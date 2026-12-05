@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json.Nodes;
+using proto_back.Shared.Errors;
 using proto_back.Tests.Support;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
@@ -168,7 +169,9 @@ public class UsersEndToEndTests
         var response = await SendAsync(ctx, HttpMethod.Get, "/v0/users/me/profile", token);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.False(string.IsNullOrEmpty((await ReadObjectAsync(response))["error"]?.GetValue<string>()));
+        var body = await ReadObjectAsync(response);
+        Assert.False(string.IsNullOrEmpty(body["error"]?.GetValue<string>()));
+        Assert.Equal(ErrorCodes.ProfileNotFound, body["code"]?.GetValue<string>());
     }
 
     [Fact]

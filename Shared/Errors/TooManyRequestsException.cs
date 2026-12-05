@@ -11,6 +11,9 @@ public sealed class TooManyRequestsException : ApiException
         RetryAfterSeconds = RoundUpSeconds(retryAfter);
     }
 
+    /// <inheritdoc />
+    public override string Code => ErrorCodes.TooManyRequests;
+
     /// <summary>Seconds to wait before trying again, at least 1.</summary>
     public int RetryAfterSeconds { get; }
 

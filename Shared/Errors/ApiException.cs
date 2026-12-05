@@ -14,4 +14,7 @@ public abstract class ApiException : Exception
 
     /// <summary>HTTP status code returned to the client.</summary>
     public int StatusCode { get; }
+
+    /// <summary>Stable code returned to the client in the <c>code</c> field, see <see cref="ErrorCodes"/>.</summary>
+    public abstract string Code { get; }
 }

@@ -10,4 +10,7 @@ public sealed class UnknownWheelchairModelException : ApiException
             $"Unknown wheelchair_model_id '{modelId}': use the id of a model from GET /v0/wheelchairs.")
     {
     }
+
+    /// <inheritdoc />
+    public override string Code => ErrorCodes.UnknownWheelchairModel;
 }
