@@ -15,7 +15,7 @@ public sealed class UserTokenRequiredAttribute : Attribute, IAuthorizationFilter
     {
         if (!context.HttpContext.User.IsUserToken())
         {
-            context.Result = new UnauthorizedResult();
+            context.Result = new EmptyUnauthorizedResult();
         }
     }
 }
