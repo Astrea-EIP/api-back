@@ -100,7 +100,8 @@ All dimensions are in **metres**, like `wheelchair_width`. Send the chosen model
 
 ## Error format
 
-- `400` — `{ "error": "<message>" }`: invalid request body, or an address that cannot be found.
+- `400` — `{ "error": "<message>" }`: invalid request body, an address that cannot be found,
+  or points (coordinates) refused by the routing engine.
 - `401` — no body
 - `429` — `{ "error": "<message>" }` and a `Retry-After` header (seconds): too many sign-ins or
   sign-ups from the same IP address, or too many failed sign-ins for the same email address.
@@ -110,14 +111,17 @@ All dimensions are in **metres**, like `wheelchair_width`. Send the chosen model
   the end user (in French) and can be shown as is.
 - `500` — `{ "error": "<message>", "errorId": "<32 hex chars>" }`. Quote `errorId` to the
   backend team when reporting an issue: it identifies the entry in the `error_logs`
-  MongoDB collection.
+  MongoDB collection. This includes a mobility profile refused by the routing engine
+  (`ProfileValidationException`): the API validation already prevents the user from sending
+  such a profile, so it is a server bug, not a client error.
 
 ## Known limitations (current behavior)
 
 - A missing `mobility_profile` is currently accepted (defaults to Pedestrian) even
   though the schema marks it required.
-- Engine `v0.2.2` does not yet change the computed route based on the mobility
-  profile — it always uses its internal "wheelchair" profile.
+- The mobility profile changes the computed route from the engine release that includes
+  core-moteur PR #23. `physical_strength`, `is_accompanied` and the `WidePathways`,
+  `LitStreets` and `Benches` path preferences are accepted but not sent to the engine yet.
 
 ## Changes
 
