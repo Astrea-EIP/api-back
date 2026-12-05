@@ -76,6 +76,17 @@ answer `401` when the account of the token was deleted.
 Full field descriptions, examples, and the exact schema are in `docs/api.json` /
 Swagger UI — this table is a quick reference, not the contract itself.
 
+## Response (`POST` and `GET /v0/itinerary`)
+
+| Field | Format |
+|---|---|
+| `points` | ordered list of `{ "lat", "lng" }`, from start to end |
+| `distance` | number, total length of the route in metres |
+| `duration` | integer, estimated travel time in seconds for the mobility profile |
+
+`distance` and `duration` come from the routing engine as is: use them to show the estimated
+time and length of the trip.
+
 ## Query parameters (`GET /v0/itinerary`)
 
 Same computation as `POST /v0/itinerary`, for clients that can only send a GET (a

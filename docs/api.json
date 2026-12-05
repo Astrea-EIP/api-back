@@ -816,6 +816,8 @@
       },
       "ItineraryResponse": {
         "required": [
+          "distance",
+          "duration",
           "points"
         ],
         "type": "object",
@@ -827,6 +829,18 @@
               "$ref": "#/components/schemas/PointResponse"
             },
             "description": "The computed route, as an ordered list of points from start to end."
+          },
+          "distance": {
+            "type": "number",
+            "description": "Total length of the route, in metres.",
+            "format": "double",
+            "example": 1250.4
+          },
+          "duration": {
+            "type": "integer",
+            "description": "Estimated travel time of the route, in seconds (rounded to the nearest second), as\ncomputed by the routing engine for the mobility profile.",
+            "format": "int64",
+            "example": 900
           }
         },
         "additionalProperties": false,

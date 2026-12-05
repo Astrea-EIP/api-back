@@ -52,6 +52,22 @@ public class ItineraryEngineIntegrationTests : IDisposable
     }
 
     [Fact]
+    public async Task ComputeItineraryAsync_HappyPath_ReturnsDistanceInMetresAndDurationInSeconds()
+    {
+        _graphHopper.Server
+            .Given(Request.Create().WithPath("/route").UsingPost())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/json")
+                .WithBody("""{"paths":[{"distance":1250.4,"time":899600,"points":{"coordinates":[[2.3522,48.8566],[2.3376,48.8606]]}}]}"""));
+
+        var result = await CreateService().ComputeItineraryAsync(NewRequest());
+
+        Assert.Equal(1250.4, result.Distance);
+        Assert.Equal(900, result.Duration);
+    }
+
+    [Fact]
     public async Task ComputeItineraryAsync_HappyPath_ReturnsPointsInLatLngOrder()
     {
         _graphHopper.Server

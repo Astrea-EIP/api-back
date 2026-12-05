@@ -72,7 +72,10 @@ public class ItineraryService : IItineraryService
 
         return new ItineraryResponse
         {
-            Points = responsePoints
+            Points = responsePoints,
+            Distance = astreaRouteResult.Distance,
+            // Le moteur donne le temps en millisecondes ; l'API l'expose en secondes.
+            Duration = (long)Math.Round(astreaRouteResult.Time / 1000.0, MidpointRounding.AwayFromZero)
         };
     }
 
