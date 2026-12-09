@@ -45,6 +45,7 @@ answer `401` when the account of the token was deleted.
 
 | Method | Path | Purpose | Status codes |
 |---|---|---|---|
+| `GET` | `/health` | Check that the API answers and read the deployed version (public) | `200` |
 | `GET` | `/v0/auth/anonymous` | Get an anonymous access token | `202`, `400`, `500` |
 | `POST` | `/v0/auth/register` | Create an account and sign in | `201`, `400`, `409`, `429`, `500` |
 | `POST` | `/v0/auth/login` | Sign in | `200`, `400`, `401`, `429`, `500` |
@@ -56,6 +57,20 @@ answer `401` when the account of the token was deleted.
 | `POST` | `/v0/itinerary` | Compute an itinerary | `201`, `400`, `401`, `422`, `500` |
 | `GET` | `/v0/itinerary` | Compute an itinerary, parameters in the query string | `200`, `400`, `401`, `422`, `500` |
 | `GET` | `/v0/wheelchairs` | List the standard wheelchairs and accessibility reference values | `200`, `401`, `500` |
+
+## Health and version (`GET /health`)
+
+Public (no `access-token`), outside `/v0`:
+
+```json
+{ "status": "ok", "version": "v0.11.0" }
+```
+
+- `version` is the Git tag of the running image, set at build time (Dockerfile build
+  argument `APP_VERSION`, passed by `publish-image.yml`). A local build reports `dev`.
+- It only tells that the API process answers: MongoDB and GraphHopper are not checked.
+- Use it after a deployment to check that the version in `deploy-orchestration`'s
+  `environments/*.yml` is the one answering.
 
 ## Request fields (`POST /v0/itinerary`)
 

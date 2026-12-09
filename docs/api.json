@@ -205,6 +205,29 @@
         }
       }
     },
+    "/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Check that the API answers, and read the deployed version.",
+        "description": "Public: no `access-token` header is required. Only tells that the API process\nanswers: MongoDB and GraphHopper are not checked. `version` is the tag of the\nimage (`vX.Y.Z`), so a deployment can check that the version in\n`environments/*.yml` is the one answering; `dev` for a local build.",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "The API answers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Response body for `GET /health`.",
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v0/itinerary": {
       "post": {
         "tags": [
@@ -814,6 +837,25 @@
         "additionalProperties": false,
         "description": "Error body returned for client errors (400 and 422), with a readable message."
       },
+      "HealthResponse": {
+        "required": [
+          "status",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Always `ok` when the API answers."
+          },
+          "version": {
+            "type": "string",
+            "description": "Version of the running build: the image tag (`vX.Y.Z`), or `dev` for a local build."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Response body for `GET /health`."
+      },
       "ItineraryResponse": {
         "required": [
           "points"
@@ -1281,6 +1323,10 @@
     {
       "name": "Auth",
       "description": "Issues access tokens: anonymous tokens, and user tokens on sign-up and sign-in."
+    },
+    {
+      "name": "Health",
+      "description": "Liveness check and deployed version, for health checks and deployments."
     },
     {
       "name": "Itinerary",
