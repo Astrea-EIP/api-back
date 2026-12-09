@@ -8,6 +8,10 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);engine/**;tests/**</DefaultItemExcludes>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
+    <!-- Version returned by GET /health. The image build sets it to the Git tag
+         (Dockerfile, build argument APP_VERSION); a local build reports "dev". -->
+    <InformationalVersion Condition="'$(InformationalVersion)' == ''">dev</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>

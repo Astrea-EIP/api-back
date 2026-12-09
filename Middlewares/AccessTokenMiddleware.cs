@@ -11,7 +11,7 @@ public class AccessTokenMiddleware
 
     // Routes that do not require authentication. Internal so Program.cs's Swagger setup
     // can reuse the same list when deciding which operations need the security requirement.
-    internal static readonly string[] PublicPrefixes = { "/v0/auth/", "/swagger" };
+    internal static readonly string[] PublicPrefixes = { "/v0/auth/", "/swagger", "/health" };
 
     public AccessTokenMiddleware(RequestDelegate next)
     {

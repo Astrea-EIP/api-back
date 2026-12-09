@@ -44,6 +44,7 @@ public class AccessTokenMiddlewareTests
     [InlineData("/swagger")]
     [InlineData("/swagger/index.html")]
     [InlineData("/swagger/v1/swagger.json")]
+    [InlineData("/health")]
     public async Task InvokeAsync_PublicPath_CallsNextWithoutHeader(string path)
     {
         var (context, authService, nextCalled) = CreateContext(path);
