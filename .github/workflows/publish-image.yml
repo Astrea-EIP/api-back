@@ -50,6 +50,9 @@ jobs:
           context: .
           target: runtime
           push: true
+          # Version returned by GET /health
+          build-args: |
+            APP_VERSION=${{ steps.meta.outputs.version }}
           tags: |
             ghcr.io/astrea-eip/api-back:${{ steps.meta.outputs.version }}
             ghcr.io/astrea-eip/api-back:latest

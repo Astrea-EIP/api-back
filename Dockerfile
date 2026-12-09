@@ -18,10 +18,16 @@ COPY api-back.csproj ./
 RUN dotnet restore api-back.csproj
 COPY . .
 COPY --from=engine /engine/out/AstreaEngine.dll lib/AstreaEngine.dll
-RUN dotnet publish api-back.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false
+# Version returned by GET /health: the publish workflow passes the Git tag (vX.Y.Z).
+# Declared after the copies so that changing it only reruns the publish step.
+ARG APP_VERSION=dev
+RUN dotnet publish api-back.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false \
+      "/p:InformationalVersion=${APP_VERSION}"
 
 # runtime
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+ARG APP_VERSION=dev
+LABEL org.opencontainers.image.version=$APP_VERSION
 WORKDIR /app
 COPY --from=build /app/publish .
 
